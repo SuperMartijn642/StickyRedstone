@@ -1,3 +1,5 @@
+## Update to Minecraft 26.3
+
 ### Sticky Redstone 1.0.3
 - Fixed Sticky Redstone Dust on multiple faces only dropping one dust when broken as a whole, e.g. by area mining tools
 - Fixed redstone dust not being powered by Sticky Redstone Dust going down the side of the block below it

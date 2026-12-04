@@ -73,8 +73,10 @@ public class SingleStickyRedstoneDustBlockStateModel implements BlockStateModel 
                 materialInfo.sprite(),
                 materialInfo.layer(),
                 materialInfo.itemRenderType(),
+                materialInfo.itemGlintRenderType(),
+                materialInfo.itemGlintSpecialRenderType(),
                 newTintIndex,
-                materialInfo.shade(),
+                materialInfo.shadeDirectionOverride(),
                 materialInfo.lightEmission()
             )
         );

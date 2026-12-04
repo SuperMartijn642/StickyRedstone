@@ -17,7 +17,6 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.RegisterEvent;
@@ -71,10 +70,11 @@ public class StickyRedstone {
         handler.registerBlock("sticky_comparator", StickyComparator::new);
         handler.registerItem("sticky_comparator", () -> new StickBlockItem(stickyComparator, ItemProperties.create().group(CREATIVE_GROUP)));
         RegisterEvent.getBus(context.getModBusGroup()).addListener(e -> {
-            if(e.getRegistryKey() == Registries.LOOT_NUMBER_PROVIDER_TYPE)
-                Registry.register(BuiltInRegistries.LOOT_NUMBER_PROVIDER_TYPE, identifier("dust_count"), DustCountNumberProvider.CODEC);
+            if(e.getRegistryKey() == Registries.CONTEXT_INT_PROVIDER_TYPE)
+                Registry.register(BuiltInRegistries.CONTEXT_INT_PROVIDER_TYPE, identifier("dust_count"), DustCountNumberProvider.CODEC);
+            if(e.getRegistryKey() == Registries.CONTEXT_KEY_SET)
+                Registry.register(BuiltInRegistries.CONTEXT_KEY_SET, identifier("dust_count"), DenseStickyRedstoneDust.DUST_COUNT_PARAM_SET);
         });
-        LootContextParamSets.REGISTRY.put(identifier("dust_count"), DenseStickyRedstoneDust.DUST_COUNT_PARAM_SET);
     }
 
     public static void registerGenerators(){

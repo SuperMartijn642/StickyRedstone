@@ -10,11 +10,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerPlayerGameMode;
 import net.minecraft.stats.Stats;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -41,7 +40,7 @@ public class ServerPlayerGameModeMixin {
         ),
         expect = 2
     )
-    private boolean destroyBlock(ServerPlayerGameMode gameMode, BlockPos pos, boolean canHarvest, Operation<Boolean> operation, @Local(ordinal = 0) BlockState oldState) {
+    private boolean destroyBlock(ServerPlayerGameMode gameMode, BlockPos pos, boolean canHarvest, Operation<Boolean> operation, @Local(ordinal = 0) BlockState oldState){
         if(!StickyRedstoneWireEvaluator.isStickyRedstoneWire(oldState.getBlock()))
             return operation.call(gameMode, pos, canHarvest);
         Direction hitFace = StickyRedstoneDust.DESTROY_FACE_OVERRIDE.get();
@@ -87,10 +86,10 @@ public class ServerPlayerGameModeMixin {
         method = "destroyBlock",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/world/level/block/Block;playerDestroy(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/item/ItemStack;)V"
+            target = "Lnet/minecraft/world/level/block/Block;playerDestroy(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/item/ItemStack;)V"
         )
     )
-    private boolean destroyBlock(Block block, Level level, Player player, BlockPos pos, BlockState state, BlockEntity entity, ItemStack stack) {
+    private boolean destroyBlock(Block block, ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state, BlockEntity entity, ItemStack stack){
         if(!StickyRedstoneWireEvaluator.isStickyRedstoneWire(block))
             return true;
         // When the entire block was removed, use its own drops, which include the dust of every face
