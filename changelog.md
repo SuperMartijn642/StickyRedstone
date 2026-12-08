@@ -1,3 +1,5 @@
+## Update to Minecraft 26.4
+
 ### Sticky Redstone 1.0.3
 - Fixed crash on startup
 - Fixed Sticky Redstone Dust on multiple faces only dropping one dust when broken as a whole, e.g. by area mining tools
