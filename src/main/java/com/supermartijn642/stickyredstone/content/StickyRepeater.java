@@ -17,6 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -166,7 +167,7 @@ public class StickyRepeater extends BaseBlock {
     }
 
     public StickyRepeater(){
-        super(false, BlockProperties.create().strength(0).sound(SoundType.STONE).pushReaction(PushReaction.POPPED));
+        super(false, BlockProperties.create().strength(0).sound(BlockSoundSets.STONE).pushReaction(PushReaction.POPPED));
         this.registerDefaultState(
             this.defaultBlockState()
                 .setValue(FACE, Direction.DOWN)

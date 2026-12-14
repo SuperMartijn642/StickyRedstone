@@ -6,7 +6,9 @@ import com.supermartijn642.stickyredstone.content.StickBlockItem;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -14,7 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 
@@ -61,8 +63,10 @@ public class StickyRedstoneDustItem extends StickBlockItem {
         Player player = context.getPlayer();
         if(player instanceof ServerPlayer)
             CriteriaTriggers.PLACED_BLOCK.trigger((ServerPlayer)player, pos, stack);
-        SoundType soundType = newBlockState.getSoundType();
-        level.playSound(player, pos, this.getPlaceSound(newBlockState), SoundSource.BLOCKS, (soundType.getVolume() + 1) / 2, soundType.getPitch() * 0.8f);
+        BlockSoundSet sounds = newBlockState.getSounds(level);
+        Holder<SoundEvent> placeSound = this.getPlaceSound(sounds);
+        if(placeSound != null)
+            level.playSound(player, pos, placeSound, SoundSource.BLOCKS, (sounds.volume() + 1) / 2, sounds.pitch() * 0.8f);
         level.gameEvent(GameEvent.BLOCK_PLACE, pos, GameEvent.Context.of(player, newBlockState));
         stack.consume(1, player);
         return InteractionResult.SUCCESS;

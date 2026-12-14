@@ -12,7 +12,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.client.model.data.ModelData;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -83,20 +82,13 @@ public class SingleStickyRedstoneDustBlockStateModel implements BlockStateModel 
     }
 
     @Override
-    public @NotNull ModelData getModelData(@NotNull BlockAndTintGetter level, @NotNull BlockPos pos, @NotNull BlockState state, @NotNull ModelData modelData){
-        if(this.wrappedPart != null)
-            return ModelData.EMPTY;
-        return this.original.getModelData(level, pos, state, modelData);
-    }
-
-    @Override
-    public void collectParts(RandomSource random, List<BlockStateModelPart> parts, ModelData modelData){
+    public void collectParts(@NotNull BlockAndTintGetter level, @NotNull BlockPos pos, @NotNull BlockState state, RandomSource random, List<BlockStateModelPart> parts){
         if(this.wrappedPart != null){
             parts.add(this.wrappedPart);
             return;
         }
         List<BlockStateModelPart> dummyList = new ArrayList<>(1);
-        this.original.collectParts(random, dummyList, modelData);
+        this.original.collectParts(level, pos, state, random, dummyList);
         for(BlockStateModelPart part : dummyList)
             parts.add(new Part(part));
     }
@@ -114,10 +106,10 @@ public class SingleStickyRedstoneDustBlockStateModel implements BlockStateModel 
     }
 
     @Override
-    public Material.Baked particleMaterial(@NotNull ModelData modelData){
+    public Material.Baked particleMaterial(@NotNull BlockAndTintGetter level, @NotNull BlockPos pos, @NotNull BlockState state){
         if(this.wrappedPart != null)
             return this.wrappedPart.particleMaterial();
-        return this.original.particleMaterial(modelData);
+        return this.original.particleMaterial(level, pos, state);
     }
 
     @Override

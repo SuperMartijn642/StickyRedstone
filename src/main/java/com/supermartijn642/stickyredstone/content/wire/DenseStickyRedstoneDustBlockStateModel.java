@@ -1,7 +1,6 @@
 package com.supermartijn642.stickyredstone.content.wire;
 
 import com.supermartijn642.core.ClientUtils;
-import com.supermartijn642.core.util.Pair;
 import com.supermartijn642.stickyredstone.StickyRedstone;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.BlockStateModelSet;
@@ -13,8 +12,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.client.model.data.ModelData;
-import net.minecraftforge.client.model.data.ModelProperty;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -25,22 +22,20 @@ import java.util.List;
  */
 public class DenseStickyRedstoneDustBlockStateModel implements BlockStateModel {
 
-    private static final ModelProperty<Iterable<Pair<BlockStateModel,ModelData>>> MODELS = new ModelProperty<>();
-
     private final BlockStateModel dummyModel;
 
     public DenseStickyRedstoneDustBlockStateModel(BlockStateModel original){
         this.dummyModel = original;
     }
 
-    private Iterable<Pair<BlockStateModel,ModelData>> models(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData entityData){
+    private Iterable<BlockStateModel> models(BlockAndTintGetter level, BlockPos pos){
         DenseStickyRedstoneDustBlockEntity entity = DenseStickyRedstoneDust.getEntity(level, pos);
         if(entity == null)
-            return List.of(Pair.of(this.dummyModel, this.dummyModel.getModelData(level, pos, state, entityData)));
+            return List.of(this.dummyModel);
         DustState connectionState = entity.getState();
         BlockState stateCopy = StickyRedstone.singleStickyRedstoneDust.defaultBlockState();
         BlockStateModelSet modelSet = ClientUtils.getMinecraft().getModelManager().getBlockStateModelSet();
-        List<Pair<BlockStateModel,ModelData>> models = new ArrayList<>(6);
+        List<BlockStateModel> models = new ArrayList<>(6);
         for(Direction face : Direction.values()){
             FaceState connections = connectionState.getFace(face);
             if(!connections.isPresent())
@@ -48,38 +43,22 @@ public class DenseStickyRedstoneDustBlockStateModel implements BlockStateModel {
             BlockState correctState = stateCopy.setValue(SingleStickyRedstoneDust.FACE, face).setValue(SingleStickyRedstoneDust.POWER, connections.power());
             for(int i = 0; i < 4; i++)
                 correctState = correctState.setValue(SingleStickyRedstoneDust.getSideProperty(i), connections.get(i));
-            BlockStateModel model = modelSet.get(correctState);
-            models.add(Pair.of(model, model.getModelData(level, pos, correctState, entityData)));
+            models.add(modelSet.get(correctState));
         }
         return models;
     }
 
     @Override
-    public @NotNull ModelData getModelData(@NotNull BlockAndTintGetter level, @NotNull BlockPos pos, @NotNull BlockState state, @NotNull ModelData entityData){
-        return ModelData.builder()
-            .with(MODELS, this.models(level, pos, state, entityData))
-            .build();
+    public void collectParts(@NotNull BlockAndTintGetter level, @NotNull BlockPos pos, @NotNull BlockState state, RandomSource random, List<BlockStateModelPart> parts){
+        for(BlockStateModel model : this.models(level, pos))
+            model.collectParts(level, pos, state, random, parts);
     }
 
     @Override
-    public void collectParts(RandomSource random, List<BlockStateModelPart> parts, ModelData modelData){
-        Iterable<Pair<BlockStateModel,ModelData>> models = modelData.get(MODELS);
-        if(models == null){
-            this.dummyModel.collectParts(random, parts, ModelData.EMPTY);
-            return;
-        }
-        for(Pair<BlockStateModel,ModelData> model : models)
-            model.left().collectParts(random, parts, model.right());
-    }
-
-    @Override
-    public Material.Baked particleMaterial(@NotNull ModelData modelData){
-        Iterable<Pair<BlockStateModel,ModelData>> models = modelData.get(MODELS);
-        if(models != null){
-            for(Pair<BlockStateModel,ModelData> model : models)
-                return model.left().particleMaterial(model.right());
-        }
-        return this.dummyModel.particleMaterial(ModelData.EMPTY);
+    public Material.Baked particleMaterial(@NotNull BlockAndTintGetter level, @NotNull BlockPos pos, @NotNull BlockState state){
+        for(BlockStateModel model : this.models(level, pos))
+            return model.particleMaterial(level, pos, state);
+        return this.dummyModel.particleMaterial(level, pos, state);
     }
 
     @Override

@@ -14,6 +14,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -57,7 +58,7 @@ public class StickyRedstoneTorchBlock extends BaseBlock {
     }
 
     public StickyRedstoneTorchBlock(){
-        super(false, BlockProperties.create().noCollision().strength(0).lightLevel(Blocks.litBlockEmission(7)).sound(SoundType.WOOD).pushReaction(PushReaction.POPPED));
+        super(false, BlockProperties.create().noCollision().strength(0).lightLevel(Blocks.litBlockEmission(7)).sound(BlockSoundSets.WOOD).pushReaction(PushReaction.POPPED));
         this.registerDefaultState(this.defaultBlockState().setValue(FACE, Direction.DOWN).setValue(LIT, true));
     }
 
